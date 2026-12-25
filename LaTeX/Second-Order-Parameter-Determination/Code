@@ -1,0 +1,687 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[margin=1.1in,headheight=14pt]{geometry}
+\usepackage{parskip,xcolor,booktabs,caption,float,array,titlesec,fancyhdr,needspace,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{accentred}{HTML}{B03A2E}
+\definecolor{accentgreen}{HTML}{2E7D4F}
+\usepackage[colorlinks,allcolors=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{3.5ex plus 1ex minus .5ex}{1.5ex}
+\captionsetup{font=small,labelfont=bf,width=0.9\textwidth}
+\captionsetup[table]{position=top,skip=6pt}
+\emergencystretch=1.5em
+\allowdisplaybreaks[1]
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[R]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\newtcolorbox{keyresult}[1]{enhanced,colback=black!3,colframe=black!60,boxrule=0.5pt,arc=1pt,
+  fonttitle=\bfseries,coltitle=black,colbacktitle=black!3,title={#1},toptitle=2mm,bottomtitle=0mm,top=0mm,before skip=10pt,after skip=10pt}
+\pgfplotsset{paper/.style={width=\textwidth,height=0.36\textwidth,axis lines=left,
+  grid=major,grid style={draw=gray!20},tick label style={font=\footnotesize},label style={font=\small},
+  xlabel={$\omega$ (rad/s)},ylabel={$|H(\omega)|$},every axis plot/.append style={line width=1.1pt}}}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+\textbf{\LARGE Second-Order Parameter Determination}
+\vspace{1.5mm}\\
+By: Jake Peyser
+\vspace{1.5mm}\\
+9/8/2026
+\end{center}
+\vspace{3mm}
+
+\section{Problem Formulation}
+Consider a system modeled by the function $x:\mathbb{R}\to\mathbb{R}$. Given parameters $\omega_n,\zeta\in\mathbb{R}^+$, and a prescribed forcing function $f:\mathbb{R}\to\mathbb{R}$, let the dynamics of $x$ be governed by the following second-order linear ODE:
+\[
+\ddot x(t)+2\zeta\omega_n\dot x(t)+\omega_n^2x(t)=f(t)\quad\forall\,t\in\mathbb{R}
+\]
+The primary objective is to determine $\omega_n,\zeta$, which are referred to as the natural frequency and damping ratio respectively, from the response of the system to a known forcing. Although this response is described by $x$, practical limitations often make it advantageous to measure $\ddot x$ instead, and so that is what will be done moving forward.
+
+\section{Frequency Response}
+One means of accomplishing this objective is by analyzing the system in the Fourier domain. In particular, consider the following convention for the (continuous) Fourier transform:
+\[
+\mathcal{F}\{x\}(\omega)=\int_{-\infty}^\infty x(t)\,e^{-i\omega t}\,dt
+\]
+Assume that $x(t),\dot x(t)\to0$ as $t\to\pm\infty$. Integrating by parts, the boundary term vanishes, which yields the derivative property:
+\[
+\mathcal{F}\{\dot x\}(\omega)=\left.x(t)\,e^{-i\omega t}\right|_{-\infty}^{\infty}+i\omega\int_{-\infty}^\infty x(t)\,e^{-i\omega t}\,dt=i\omega\,\mathcal{F}\{x\}(\omega)
+\]
+Applying this property twice gives, for $\omega\neq0$:
+\[
+\mathcal{F}\{\dot x\}(\omega)=\frac{\mathcal{F}\{\ddot x\}(\omega)}{i\omega}\qquad\mathcal{F}\{x\}(\omega)=\frac{\mathcal{F}\{\ddot x\}(\omega)}{(i\omega)^2}=-\frac{\mathcal{F}\{\ddot x\}(\omega)}{\omega^2}
+\]
+and so the transform of the governing equation can be expressed entirely in terms of the measured acceleration:
+\[
+\left(1+\frac{2\zeta\omega_n}{i\omega}-\frac{\omega_n^2}{\omega^2}\right)\mathcal{F}\{\ddot x\}(\omega)=\mathcal{F}\{f\}(\omega)
+\]
+The frequency response function (FRF), denoted by $H$, describes the input-output relationship between $f$ and $\ddot x$. Multiplying the numerator and denominator by $-(\omega/\omega_n)^2$ gives:
+\[
+H(\omega)\coloneqq\frac{\mathcal{F}\{\ddot x\}(\omega)}{\mathcal{F}\{f\}(\omega)}=\frac{1}{1+\frac{2\zeta\omega_n}{i\omega}-\frac{\omega_n^2}{\omega^2}}=\frac{-(\omega/\omega_n)^2}{1-(\omega/\omega_n)^2+2\zeta(\omega/\omega_n)i}
+\]
+Taking the modulus of the numerator and denominator separately, the magnitude of the FRF is:
+\begin{equation}
+|H(\omega)|=\frac{(\omega/\omega_n)^2}{\sqrt{\left(1-(\omega/\omega_n)^2\right)^2+4\zeta^2(\omega/\omega_n)^2}}
+\label{eq:mag}
+\end{equation}
+
+\subsection{Location of the Resonant Peak}
+Crucially, the FRF depends on $\omega$ only through the ratio $\omega/\omega_n$, so its frequency axis scales with the natural frequency $\omega_n$. To be contextually specific, consider the auxiliary function $\phi:\mathbb{R}^+\to\mathbb{R}^+$ defined accordingly:
+\[
+\phi(\gamma)\coloneqq|H(\omega_n\sqrt\gamma)|^2=\frac{\gamma^2}{(1-\gamma)^2+4\zeta^2\gamma}
+\]
+By the quotient rule:
+\[
+\phi'(\gamma)=\frac{2\gamma\left((1-\gamma)^2+4\zeta^2\gamma\right)-\gamma^2\left(2\gamma-2+4\zeta^2\right)}{\left((1-\gamma)^2+4\zeta^2\gamma\right)^2}=\frac{2\gamma\left(1-(1-2\zeta^2)\gamma\right)}{\left((1-\gamma)^2+4\zeta^2\gamma\right)^2}
+\]
+If $1-2\zeta^2>0$, then $\phi'$ changes sign from positive to negative at its only positive root, and so $\phi$ attains a global maximum there:
+\[
+\operatorname*{arg\,max}\phi=\frac{1}{1-2\zeta^2}
+\]
+Otherwise, $\phi'>0$ on all of $\mathbb{R}^+$ and no maximum exists. Therefore, although it is necessary that the system be under-damped (i.e.\ $\zeta<1$), it is not sufficient: $|H|$ attains an identifiable peak if and only if $\zeta<1/\sqrt2$.
+
+\section{Peak Magnitude Method}
+Since $|H(\omega_n\sqrt\gamma)|^2=\phi(\gamma)$ and $\phi$ is maximized at $\gamma=1/(1-2\zeta^2)$, the peak of $|H|$ over positive frequencies occurs at $\omega_\text{max}=\omega_n\sqrt{\operatorname*{arg\,max}\phi}$. That is:
+\begin{equation}
+\omega_\text{max}=\frac{\omega_n}{\sqrt{1-2\zeta^2}}\quad\text{or equivalently}\quad\omega_n=\omega_\text{max}\sqrt{1-2\zeta^2}
+\label{eq:wmax}
+\end{equation}
+Thus, if $\omega_\text{max}$ can be determined, then knowing $\zeta$ locks down the value of $\omega_n$. Alternatively, evaluating \eqref{eq:mag} at $\omega=\omega_n$ shows that $|H(\omega_n)|=1/(2\zeta)$. Conversely, consider the frequencies $\omega$ satisfying $|H(\omega)|^2=1/(4\zeta^2)$. Setting $\phi(\gamma)=1/(4\zeta^2)$ yields:
+\[
+(4\zeta^2-1)\gamma^2+(2-4\zeta^2)\gamma-1=(\gamma-1)\big((4\zeta^2-1)\gamma+1\big)=0
+\]
+The root $\gamma=1$ corresponds to the frequency $\omega_n$. For $\zeta<1/2$, the root $\gamma=1/(1-4\zeta^2)$ shows that this magnitude is also attained at $\omega_n/\sqrt{1-4\zeta^2}$, and so $\omega_n$ is the smaller of the two such frequencies.
+
+In all such cases, knowledge of either $\omega_n$ or $\zeta$ is locked behind the other (ways of finding $\omega_n$ independently are given in Section~\ref{sec:any}). As a means of addressing this issue, consider the peak value itself. At $\gamma=1/(1-2\zeta^2)$, the denominator of $\phi$ is:
+\[
+\left(\frac{-2\zeta^2}{1-2\zeta^2}\right)^2+\frac{4\zeta^2}{1-2\zeta^2}=\frac{4\zeta^2(1-\zeta^2)}{(1-2\zeta^2)^2}
+\]
+and dividing $\gamma^2$ by this quantity gives:
+\[
+M\coloneqq\max|H|=\sqrt{\max\phi}=\frac{1}{2\zeta\sqrt{1-\zeta^2}}
+\]
+Squaring and rearranging produces a quadratic in $\zeta^2$, whose roots are:
+\[
+(\zeta^2)^2-\zeta^2+\frac{1}{4M^2}=0\quad\implies\quad\zeta^2=\frac{1\pm\sqrt{1-M^{-2}}}{2}
+\]
+Here $M>1$, and the requirement $\zeta<1/\sqrt2$ selects the smaller of the two roots. Moreover, $1-2\zeta^2=\sqrt{1-M^{-2}}$, which combined with \eqref{eq:wmax} determines $\omega_n$:
+
+\begin{keyresult}{Peak magnitude method}
+\[
+\zeta=\frac{1}{\sqrt2}\sqrt{1-\sqrt{1-M^{-2}}}\qquad\qquad\omega_n=\omega_\text{max}\sqrt[4]{1-M^{-2}}
+\]
+\end{keyresult}
+
+For illustrative purposes, Figure~\ref{fig:full} shows the FRF magnitude of a system with natural frequency $\omega_n=1.5\,\mathrm{rad/s}$ and damping ratio $\zeta=0.05$.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\def\wn{1.5}\def\z{0.05}
+\pgfmathsetmacro{\wm}{\wn/sqrt(1-2*\z^2)}
+\pgfmathsetmacro{\M}{1/(2*\z*sqrt(1-\z^2))}
+\begin{axis}[paper,xmin=-3.7,xmax=3.7,ymin=0,ymax=12.5,domain=-3.7:3.7,samples=501]
+  \addplot[accent] {(x/\wn)^2/sqrt((1-(x/\wn)^2)^2+4*\z^2*(x/\wn)^2)};
+  \addplot[only marks,accentred,mark=*,mark size=1.6pt] coordinates {(-\wm,\M) (\wm,\M)};
+  \node[above,font=\small] at (axis cs:\wm,\M) {$(\omega_\text{max},M)$};
+  \node[above,font=\small] at (axis cs:-\wm,\M) {$(-\omega_\text{max},M)$};
+\end{axis}
+\end{tikzpicture}
+\caption{FRF magnitude for $\omega_n=1.5\,\mathrm{rad/s}$ and $\zeta=0.05$}\label{fig:full}
+\end{figure}
+
+\subsection{Error Propagation}
+Throughout, $\delta(\cdot)$ denotes the uncertainty in a given quantity, and errors in separate measurements are taken to be independent. Note how error in the measurement of $M$ propagates into the computational error of $\zeta$, and by extension, $\omega_n$. Differentiating $\zeta^2$ with respect to $M$ gives:
+\[
+2\zeta\frac{\partial\zeta}{\partial M}=-\frac12\frac{\partial}{\partial M}\sqrt{1-M^{-2}}=-\frac{1}{2M^3\sqrt{1-M^{-2}}}=-\frac{1}{2M^2\sqrt{M^2-1}}
+\]
+and therefore:
+\[
+\delta\zeta=\left|\frac{\partial\zeta}{\partial M}\right|\delta M=\frac{\delta M}{4\zeta M^2\sqrt{M^2-1}}
+\]
+The limits $M\to1$ and $M\to\infty$ correspond to $\zeta\to1/\sqrt2$ and $\zeta\to0$ respectively.
+
+As $M\to1$, one has $1-M^{-2}=(M-1)(M+1)/M^2\approx2(M-1)$. Applying $\sqrt{1-z}\approx1-z/2$ for small $z$:
+\[
+\zeta=\frac{1}{\sqrt2}\sqrt{1-\sqrt{1-M^{-2}}}\approx\frac{1}{\sqrt2}\left(1-\frac{\sqrt{2(M-1)}}{2}\right)=\frac{1}{\sqrt2}-\frac{\sqrt{M-1}}{2}\qquad\delta\zeta\approx\frac{\delta M}{4\sqrt{M-1}}
+\]
+
+For $M\gg1$, one has $\sqrt{1-M^{-2}}=1-\frac{1}{2}M^{-2}+\mathcal{O}(M^{-4})$, and so it follows that:
+\[
+\zeta^2\approx\frac{1}{4M^2}\quad\implies\quad\zeta\approx\frac{1}{2M}\qquad\delta\zeta\approx\frac{\delta M}{2M^2}
+\]
+In this sense, the more pronounced the FRF peak is (i.e.\ $\zeta\approx0$), the smaller the error in $\zeta$ is relative to the error in $M$. However, if the FRF peak is not very distinct (i.e.\ $\zeta\approx1/\sqrt2$), the error in $\zeta$ relative to the error in $M$ can become arbitrarily large. This is extremely problematic for practical use.
+
+In the same light, consider the error in $\omega_n=\omega_\text{max}\sqrt{1-2\zeta^2}$. Its partial derivatives are:
+\[
+\frac{\partial\omega_n}{\partial\omega_\text{max}}=\sqrt{1-2\zeta^2}\qquad\frac{\partial\omega_n}{\partial\zeta}=-\frac{2\zeta\,\omega_\text{max}}{\sqrt{1-2\zeta^2}}
+\]
+and so, assuming independent errors, the root-sum-square (RSS) error is:
+\[
+\delta\omega_n=\omega_n\sqrt{\left(\frac{\delta\omega_\text{max}}{\omega_\text{max}}\right)^2+\left(\frac{2\zeta\,\delta\zeta}{1-2\zeta^2}\right)^2}
+\]
+
+\section{Half-Power Method}
+The most well-known alternative methodology for determining the damping ratio is the so-called half-power method. To see how it works, consider the positive frequencies $\omega_1<\omega_2$ at which the squared magnitude of the FRF is half of its maximum:
+\[
+|H(\omega_{1,2})|^2=\frac{M^2}{2}=\frac{1}{8\zeta^2(1-\zeta^2)}
+\]
+These frequencies are shown in Figure~\ref{fig:half} for the same system as before.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\def\wn{1.5}\def\z{0.05}
+\pgfmathsetmacro{\a}{1-2*\z^2}
+\pgfmathsetmacro{\b}{2*\z*sqrt(1-\z^2)}
+\pgfmathsetmacro{\wm}{\wn/sqrt(\a)}
+\pgfmathsetmacro{\wo}{\wn/sqrt(\a+\b)}
+\pgfmathsetmacro{\wt}{\wn/sqrt(\a-\b)}
+\pgfmathsetmacro{\M}{1/(2*\z*sqrt(1-\z^2))}
+\pgfmathsetmacro{\Mh}{\M/sqrt(2)}
+\begin{axis}[paper,xmin=1.15,xmax=1.85,ymin=0,ymax=12,domain=1.15:1.85,samples=301,
+  xtick={1.2,1.3,1.4,1.5,1.6,1.7,1.8}]
+  \addplot[accent] {(x/\wn)^2/sqrt((1-(x/\wn)^2)^2+4*\z^2*(x/\wn)^2)};
+  \draw[dashed,gray] (axis cs:\wo,0) -- (axis cs:\wo,\Mh) (axis cs:\wt,0) -- (axis cs:\wt,\Mh);
+  \draw[dashed,accentred] (axis cs:\wm,0) -- (axis cs:\wm,\M);
+  \addplot[only marks,accentred,mark=*,mark size=1.6pt] coordinates {(\wm,\M)};
+  \addplot[only marks,black,mark=*,mark size=1.6pt] coordinates {(\wo,\Mh) (\wt,\Mh)};
+  \node[above,font=\small] at (axis cs:\wm,\M) {$(\omega_\text{max},M)$};
+  \node[left,font=\small,xshift=-2pt] at (axis cs:\wo,\Mh) {$(\omega_1,M/\sqrt2)$};
+  \node[right,font=\small,xshift=2pt] at (axis cs:\wt,\Mh) {$(\omega_2,M/\sqrt2)$};
+  \draw[<->,>=stealth,thick] (axis cs:\wo,2.5) -- node[above,fill=white,inner sep=1pt,font=\small,yshift=1pt] {$\Delta\omega$} (axis cs:\wt,2.5);
+\end{axis}
+\end{tikzpicture}
+\caption{Half-power frequencies and bandwidth for the same system, shown near resonance}\label{fig:half}
+\end{figure}
+
+Let $\Gamma=(\omega_{1,2}/\omega_n)^2$, so that $|H(\omega_{1,2})|^2=\phi(\Gamma)$. Setting $\phi(\Gamma)=M^2/2$ and clearing denominators gives a quadratic in $\Gamma$:
+\[
+\left((1-2\zeta^2)^2-4\zeta^2(1-\zeta^2)\right)\Gamma^2-2(1-2\zeta^2)\Gamma+1=0
+\]
+Its discriminant reduces to $16\zeta^2(1-\zeta^2)$, and the quadratic formula then gives:
+\[
+\Gamma=\frac{1-2\zeta^2\pm2\zeta\sqrt{1-\zeta^2}}{(1-2\zeta^2)^2-4\zeta^2(1-\zeta^2)}=\frac{1}{1-2\zeta^2\mp2\zeta\sqrt{1-\zeta^2}}
+\]
+Since $\omega_{1,2}=\omega_n\sqrt{\Gamma}$, and using \eqref{eq:wmax}:
+\begin{equation}
+\omega_{1,2}=\frac{\omega_n}{\sqrt{1-2\zeta^2\pm2\zeta\sqrt{1-\zeta^2}}}=\omega_\text{max}\sqrt{\frac{1-2\zeta^2}{1-2\zeta^2\pm2\zeta\sqrt{1-\zeta^2}}}
+\label{eq:w12}
+\end{equation}
+where the upper sign corresponds to $\omega_1$ and the lower sign to $\omega_2$. The second form is particularly useful, since $\omega_{1,2}/\omega_\text{max}$ depends on $\zeta$ alone. Accordingly, define the bandwidth $\Delta\omega\coloneqq\omega_2-\omega_1$ along with its normalized form $q\coloneqq\Delta\omega/2\omega_\text{max}$, which can be computed entirely from measured quantities:
+\[
+2q=\sqrt{\frac{1-2\zeta^2}{1-2\zeta^2-2\zeta\sqrt{1-\zeta^2}}}-\sqrt{\frac{1-2\zeta^2}{1-2\zeta^2+2\zeta\sqrt{1-\zeta^2}}}
+\]
+
+\subsection{Exact Solution}
+It remains to invert this relationship. Squaring both sides and combining terms:
+\[
+4q^2=2\left(\frac{1-2\zeta^2}{\sqrt{2(1-2\zeta^2)^2-1}}\right)^2-2\,\frac{1-2\zeta^2}{\sqrt{2(1-2\zeta^2)^2-1}}
+\]
+Given that $\zeta<1/\sqrt2$, this is precisely a quadratic equation in the (non-negative) expression given by $(1-2\zeta^2)(2(1-2\zeta^2)^2-1)^{-1/2}$. Thus, taking its positive root:
+\[
+\frac{1-2\zeta^2}{\sqrt{2(1-2\zeta^2)^2-1}}=\frac{1+\sqrt{1+8q^2}}{2}
+\]
+Squaring once more and solving for $1-2\zeta^2$ then gives:
+\[
+1-2\zeta^2=\frac{1}{\sqrt{2-4\left(1+\sqrt{1+8q^2}\right)^{-2}}}
+\]
+
+\begin{keyresult}{Three point half power method{\normalfont\unboldmath, with $q=\Delta\omega/2\omega_\text{max}$}}
+\[
+\zeta=\frac{1}{\sqrt2}\sqrt{1-\frac{1}{\sqrt{2-4\left(1+\sqrt{1+8q^2}\right)^{-2}}}}\qquad\qquad\omega_n=\frac{\omega_\text{max}}{\sqrt[4]{2-4\left(1+\sqrt{1+8q^2}\right)^{-2}}}
+\]
+\end{keyresult}
+
+\subsection{Light Damping}
+For a lightly damped system, $q\approx0$, and Taylor expanding in $q$ gives:
+\begin{align*}
+&\sqrt{1+8q^2}=1+4q^2-8q^4+\mathcal{O}(q^6)
+\\[4mm]
+&\implies4\left(1+\sqrt{1+8q^2}\right)^{-2}=1-4q^2+20q^4+\mathcal{O}(q^6)
+\\[4mm]
+&\implies1-2\zeta^2=1-2q^2+16q^4+\mathcal{O}(q^6)
+\\[4mm]
+&\implies\zeta=q\sqrt{1-8q^2+\mathcal{O}(q^4)}=q-4q^3+\mathcal{O}(q^5)
+\end{align*}
+The leading term is the classical half-power formula, and the next term shows that it slightly overestimates $\zeta$:
+\[
+\zeta\approx q=\frac{\Delta\omega}{2\omega_\text{max}}
+\]
+
+Heuristically, for a sufficiently small damping ratio, one also has $\omega_\text{max}\approx\mathrm{avg}(\omega_1,\omega_2)$ for a suitable averaging scheme. In other words, the damping ratio can be approximated by half of the relative difference between the half-power frequencies.
+
+\subsection{Error Propagation}\label{sec:hperr}
+Differentiating the expression for $1-2\zeta^2$ with respect to $q$ gives:
+\[
+-4\zeta\,\frac{\partial\zeta}{\partial q}=-\frac{32q\,(1-2\zeta^2)^3}{\sqrt{1+8q^2}\,\left(1+\sqrt{1+8q^2}\right)^3}
+\]
+and therefore:
+\[
+\delta\zeta=\frac{\partial\zeta}{\partial q}\,\delta q=\frac{8q\,(1-2\zeta^2)^3}{\zeta\sqrt{1+8q^2}\,\left(1+\sqrt{1+8q^2}\right)^3}\,\delta q
+\]
+To bound the coefficient of $\delta q$, note that $0<1-2\zeta^2\leq1$, and so:
+\[
+\zeta^2\geq\frac{1-(1-2\zeta^2)^2}{4}=\frac{2q^2(1-2\zeta^2)^2\left(3+\sqrt{1+8q^2}\right)}{\left(1+\sqrt{1+8q^2}\right)^3}
+\]
+Applying this lower bound on $\zeta$ yields:
+\[
+\left(\frac{\partial\zeta}{\partial q}\right)^2\leq\frac{32\,(1-2\zeta^2)^4}{(1+8q^2)\left(3+\sqrt{1+8q^2}\right)\left(1+\sqrt{1+8q^2}\right)^3}\leq1
+\]
+with equality in the limit $q\to0$. Hence $\delta\zeta\leq\delta q$. Because $q$ is a quotient of measured quantities, its partial derivatives are $\partial q/\partial\Delta\omega=q/\Delta\omega$ and $\partial q/\partial\omega_\text{max}=-q/\omega_\text{max}$, which gives:
+\[
+\delta\zeta\leq\delta q=\frac{\Delta\omega}{2\omega_\text{max}}\sqrt{\left(\frac{\delta\Delta\omega}{\Delta\omega}\right)^2+\left(\frac{\delta\omega_\text{max}}{\omega_\text{max}}\right)^2}
+\]
+Unlike the peak magnitude method, the error in $\zeta$ remains bounded relative to the error in the measured quantity $q$. As for the natural frequency, differentiating $\omega_n=\omega_\text{max}\sqrt{1-2\zeta^2}$, while accounting for the dependence of $q$ on $\omega_\text{max}$, gives:
+\[
+\delta\omega_n=\omega_n\sqrt{(1+\kappa)^2\left(\frac{\delta\omega_\text{max}}{\omega_\text{max}}\right)^2+\kappa^2\left(\frac{\delta\Delta\omega}{\Delta\omega}\right)^2}
+\]
+where the sensitivity coefficient is:
+\[
+\kappa\coloneqq\frac{2q\zeta}{1-2\zeta^2}\,\frac{\partial\zeta}{\partial q}=\frac{16q^2(1-2\zeta^2)^2}{\sqrt{1+8q^2}\,\left(1+\sqrt{1+8q^2}\right)^3}
+\]
+For light damping, $\kappa\approx2\zeta^2$, and so $\delta\omega_n\approx\delta\omega_\text{max}$.
+
+\section{Two Point Half Power Method}
+The half-power method as described still relies on $\omega_\text{max}$, both to form $q$ and to subsequently determine $\omega_n$. However, $\omega_1$ and $\omega_2$ constitute two measurements for the two unknowns $\omega_n$ and $\zeta$, which suggests that $\omega_\text{max}$ can be dispensed with altogether. Note that $M$ is still needed in order to locate the half-power level.
+
+\subsection{Existence Condition}
+Multiplying the two frequencies in \eqref{eq:w12} gives:
+\[
+\omega_1\omega_2=\frac{\omega_n^2}{\sqrt{2(1-2\zeta^2)^2-1}}
+\]
+An immediate implication is that in order for the system to facilitate two finite positive half-power frequencies, the damping ratio must satisfy $2(1-2\zeta^2)^2-1>0$. Since $1-2\zeta^2>0$, this means $1-2\zeta^2>1/\sqrt2$, or equivalently:
+\[
+\zeta<\frac{1}{2}\sqrt{2-\sqrt2}
+\]
+This condition is indeed much stricter than the constraint $\zeta<1/\sqrt2$.
+
+\subsection{Exact Solution}
+Although tempting to restrict the analysis to $\zeta\approx0$, from which the geometric mean approximation $\omega_n\approx\sqrt{\omega_1\omega_2}$ emerges, an exact solution is available. By \eqref{eq:w12}:
+\[
+\left(\frac{\omega_n}{\omega_{1,2}}\right)^2=1-2\zeta^2\pm2\zeta\sqrt{1-\zeta^2}
+\]
+Summing these two values, as well as their squares, yields:
+\[
+\omega_n^2\left(\omega_1^{-2}+\omega_2^{-2}\right)=2(1-2\zeta^2)\qquad\omega_n^4\left(\omega_1^{-4}+\omega_2^{-4}\right)=2
+\]
+Remarkably, the second identity does not involve $\zeta$ at all, and so it determines $\omega_n$ directly:
+\[
+\omega_n=\sqrt[4]{\frac{2}{\omega_1^{-4}+\omega_2^{-4}}}
+\]
+Substituting this value into the first identity then gives:
+\[
+1-2\zeta^2=\omega_n^2\frac{\omega_1^2+\omega_2^2}{2\omega_1^2\omega_2^2}=\frac{\omega_1^2+\omega_2^2}{\sqrt{2(\omega_1^4+\omega_2^4)}}
+\]
+
+\begin{keyresult}{Two point half power method}
+\[
+\zeta=\frac{1}{\sqrt2}\sqrt{1-\frac{\omega_1^2+\omega_2^2}{\sqrt{2(\omega_1^4+\omega_2^4)}}}\qquad\qquad\omega_n=\sqrt[4]{\frac{2}{\omega_1^{-4}+\omega_2^{-4}}}
+\]
+\end{keyresult}
+
+\subsection{Light Damping}
+For a lightly damped system, expanding \eqref{eq:w12} to first order in $\zeta$ gives:
+\[
+\omega_{1,2}\approx\omega_n(1\pm2\zeta)^{-1/2}\approx\omega_n(1\mp\zeta)\quad\implies\quad\zeta\approx\frac{\omega_2-\omega_1}{2\omega_n}=\frac{\Delta\omega}{2\omega_n}
+\]
+
+\subsection{Error Propagation}
+To assess the robustness of this parameter extraction technique, differentiate the identity $\omega_1^{-4}+\omega_2^{-4}=2\omega_n^{-4}$ implicitly to obtain:
+\[
+\frac{\partial\omega_n}{\partial\omega_1}=\frac12\left(\frac{\omega_n}{\omega_1}\right)^5\qquad\frac{\partial\omega_n}{\partial\omega_2}=\frac12\left(\frac{\omega_n}{\omega_2}\right)^5
+\]
+Similarly, differentiating $\omega_n^2\left(\omega_1^{-2}+\omega_2^{-2}\right)=2(1-2\zeta^2)$, and then using $\omega_n^2\left(\omega_1^{-2}-\omega_2^{-2}\right)=4\zeta\sqrt{1-\zeta^2}$, gives:
+\[
+\frac{\partial\zeta}{\partial\omega_1}=-\frac{\sqrt{1-\zeta^2}\,\omega_n^4}{2\,\omega_1^3\,\omega_2^2}\qquad\frac{\partial\zeta}{\partial\omega_2}=\frac{\sqrt{1-\zeta^2}\,\omega_n^4}{2\,\omega_1^2\,\omega_2^3}
+\]
+Combining these in RSS fashion, and using $\omega_n^4/(\omega_1\omega_2)^2=2(1-2\zeta^2)^2-1$, yields:
+\begin{align*}
+\delta\zeta&=\left((1-2\zeta^2)^2-1/2\right)\sqrt{1-\zeta^2}\sqrt{\left(\frac{\delta\omega_1}{\omega_1}\right)^2+\left(\frac{\delta\omega_2}{\omega_2}\right)^2}\\[2mm]
+\delta\omega_n&=\frac12\sqrt{\left(\frac{\omega_n}{\omega_1}\right)^{10}\delta\omega_1^2+\left(\frac{\omega_n}{\omega_2}\right)^{10}\delta\omega_2^2}
+\end{align*}
+Now let $\delta\omega_1\approx\delta\omega_2\approx\delta\omega$ with light damping, so that $\omega_1\approx\omega_2\approx\omega_n$. It follows that:
+\[
+\delta\zeta\approx\frac{\delta\omega}{\sqrt2\,\omega_n}\qquad\delta\omega_n\approx\frac{\delta\omega}{\sqrt2}
+\]
+It should now become apparent that the relative error in $\omega_n$ is extremely well behaved, whereas the relative error $\delta\zeta/\zeta$ can become arbitrarily large as $\zeta$ approaches zero.
+
+\section{Methods for Arbitrary Damping}\label{sec:any}
+Every technique so far relies on a resonant peak, and therefore fails once $\zeta\geq1/\sqrt2$. The approaches below hold for all $\zeta>0$. As before, they follow from the (auxiliary) definition $|H(\omega)|^2=\phi\left((\omega/\omega_n)^2\right)$. Figure~\ref{fig:over} shows the behavior without a peak: for $\zeta\geq1/\sqrt2$, the magnitude rises monotonically towards $1$, while still passing through $Q$ at $\omega_n$.
+
+\needspace{12\baselineskip}
+\subsection{Quality Factor Method}
+The FRF magnitude at the natural frequency is known as the quality factor $Q$. Since the squared quality factor $|H(\omega_n)|^2=\phi(1)=1/4\zeta^2$, it yields the damping ratio directly:
+\[
+Q\coloneqq|H(\omega_n)|=\frac{1}{2\zeta}
+\]
+\begin{keyresult}{Quality factor method{\normalfont\unboldmath, with $\omega_n$ known}}
+\[
+\zeta=\frac{1}{2Q}
+\]
+\end{keyresult}
+The quality factor differs from the peak value $M$, although the two agree for light damping. Unlike the peak, it exists for every $\zeta$, but $\omega_n$ must be found first. The methods that follow provide ways of doing so.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\def\wn{1.5}
+\begin{axis}[paper,xmin=0,xmax=8,ymin=0,ymax=1.15,domain=0:8,samples=301,
+  xtick={0,1.5,3,4.5,6,7.5},
+  legend style={at={(0.98,0.06)},anchor=south east,font=\footnotesize,draw=gray!50},legend cell align=left]
+  \addplot[accent] {(x/\wn)^2/sqrt((1-(x/\wn)^2)^2+4*0.5*(x/\wn)^2)};
+  \addlegendentry{$\zeta=1/\sqrt2$}
+  \addplot[accentred] {(x/\wn)^2/sqrt((1-(x/\wn)^2)^2+4*(x/\wn)^2)};
+  \addlegendentry{$\zeta=1$}
+  \addplot[black] {(x/\wn)^2/sqrt((1-(x/\wn)^2)^2+16*(x/\wn)^2)};
+  \addlegendentry{$\zeta=2$}
+  \draw[dashed,gray] (axis cs:\wn,0) -- (axis cs:\wn,0.7071);
+  \draw[dotted,thick,gray] (axis cs:0,1) -- (axis cs:8,1);
+  \addplot[only marks,black,mark=*,mark size=1.6pt,forget plot] coordinates {(\wn,0.7071) (\wn,0.5) (\wn,0.25)};
+  \node[above left,font=\small] at (axis cs:\wn,0.7071) {$(\omega_n,Q)$};
+\end{axis}
+\end{tikzpicture}
+\caption{FRF magnitude for $\omega_n=1.5\,\mathrm{rad/s}$ and $\zeta\geq1/\sqrt2$}\label{fig:over}
+\end{figure}
+
+For the error, the slope of $|H|$ on logarithmic axes is needed, which is denoted by:
+\[
+S(\omega)\coloneqq\frac{d\ln|H(\omega)|}{d\ln\omega}=\frac{\omega\,|H|'(\omega)}{|H(\omega)|}
+\]
+Using the expression for $\phi'$ found earlier:
+\begin{equation}
+S(\omega)=\frac{(\omega/\omega_n)^2\,\phi'\left((\omega/\omega_n)^2\right)}{\phi\left((\omega/\omega_n)^2\right)}=\frac{2\left(1-(1-2\zeta^2)(\omega/\omega_n)^2\right)}{\left(1-(\omega/\omega_n)^2\right)^2+4\zeta^2(\omega/\omega_n)^2}
+\label{eq:slope}
+\end{equation}
+At $\omega=\omega_n$ this equals $1$, and so a relative error in $\omega_n$ produces an equal relative error in the measured value of $Q$. Therefore:
+\[
+\delta\zeta=\zeta\sqrt{\left(\frac{\delta Q}{Q}\right)^2+\left(\frac{\delta\omega_n}{\omega_n}\right)^2}
+\]
+
+\subsection{Phase Method}
+If the phase of the FRF is also measured, then $\omega_n$ is immediately available. At $\omega=\omega_n$:
+\[
+H(\omega_n)=\frac{i}{2\zeta}
+\]
+Hence $\omega_n$ is the frequency at which the phase equals $\pi/2$, regardless of the damping. Moreover, for $\omega>0$:
+\[
+\arg H(\omega)=\pi-\mathrm{atan2}\left(2\zeta\,\frac{\omega}{\omega_n},\,1-\left(\frac{\omega}{\omega_n}\right)^2\right)
+\]
+Differentiating with respect to $\omega$ and evaluating at $\omega_n$ gives:
+\[
+\frac{d}{d\omega}\arg H(\omega)=-\frac{2\zeta}{\omega_n}\,\frac{1+(\omega/\omega_n)^2}{\left(1-(\omega/\omega_n)^2\right)^2+4\zeta^2(\omega/\omega_n)^2}\quad\implies\quad(\arg H)'(\omega_n)=\frac{-1}{\zeta\omega_n}
+\]
+Figure~\ref{fig:phase} shows that every phase curve passes through $\pi/2$ at $\omega_n$, and that the transition sharpens as $\zeta$ decreases.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\def\wn{1.5}
+\begin{axis}[paper,width=0.99\textwidth,xmin=0,xmax=8,ymin=0,ymax=1.08,domain=0:8,samples=601,
+  ylabel={$\arg H(\omega)$ (rad)},xtick={0,1.5,3,4.5,6,7.5},
+  ytick={0,0.25,0.5,0.75,1},yticklabels={$0$,$\pi/4$,$\pi/2$,$3\pi/4$,$\pi$},
+  legend style={at={(0.98,0.95)},anchor=north east,font=\footnotesize,draw=gray!50},legend cell align=left]
+  \addplot[accentgreen] {1-atan2(0.1*x/\wn,1-(x/\wn)^2)/180};
+  \addlegendentry{$\zeta=0.05$}
+  \addplot[accent] {1-atan2(1.41421356*x/\wn,1-(x/\wn)^2)/180};
+  \addlegendentry{$\zeta=1/\sqrt2$}
+  \addplot[accentred] {1-atan2(2*x/\wn,1-(x/\wn)^2)/180};
+  \addlegendentry{$\zeta=1$}
+  \addplot[black] {1-atan2(4*x/\wn,1-(x/\wn)^2)/180};
+  \addlegendentry{$\zeta=2$}
+  \draw[dashed,gray] (axis cs:\wn,0) -- (axis cs:\wn,0.5) (axis cs:0,0.5) -- (axis cs:\wn,0.5);
+  \addplot[only marks,black,mark=*,mark size=1.6pt,forget plot] coordinates {(\wn,0.5)};
+  \node[above right,font=\small] at (axis cs:\wn,0.5) {$(\omega_n,\pi/2)$};
+\end{axis}
+\end{tikzpicture}
+\caption{FRF phase for $\omega_n=1.5\,\mathrm{rad/s}$ and several damping ratios}\label{fig:phase}
+\end{figure}
+
+\needspace{5\baselineskip}
+The slope of the phase therefore determines $\zeta$ without any magnitude measurement:
+\begin{keyresult}{Phase method}
+\[
+\arg H(\omega_n)=\frac{\pi}{2}\qquad\qquad\zeta=\frac{-1}{\omega_n\,(\arg H)'(\omega_n)}
+\]
+\end{keyresult}
+An error in the measured phase displaces the estimate of $\omega_n$ by:
+\[
+\delta\omega_n=\frac{\delta\arg H}{\left|(\arg H)'(\omega_n)\right|}=\zeta\,\omega_n\,\delta\arg H
+\]
+
+\subsection{Unit Slope Method}
+The natural frequency can also be located from the magnitude alone. Setting \eqref{eq:slope} equal to $1$ and simplifying gives:
+\[
+\text{For}\;\;\omega\in\mathbb{R}^+:\quad S(\omega) = 1 \iff \left(\frac{\omega}{\omega_n}\right)^4 = 1 \iff \omega = \omega_n
+\]
+Hence $\omega_n$ is the \emph{unique} positive frequency at which the FRF has unit slope on logarithmic axes (i.e.\ $20$~dB per decade). The quality factor then supplies $\zeta$:
+\begin{keyresult}{Unit slope method}
+\[
+S(\omega_n)=1\qquad\qquad\zeta=\frac{1}{2Q}
+\]
+\end{keyresult}
+Differentiating the right-hand side of \eqref{eq:slope} with respect to $\omega$ and evaluating at $\omega_n$ gives $-1/(\zeta^2\omega_n)$, and so:
+\[
+\delta\omega_n=\zeta^2\omega_n\,\delta S
+\]
+This is very sharp for light damping, but deteriorates quickly as $\zeta$ grows.
+
+\subsection{Low-Frequency Curvature Method}
+Near the origin, expanding \eqref{eq:mag} gives:
+\[
+|H(\omega)|=\left(\frac{\omega}{\omega_n}\right)^2+(1-2\zeta^2)\left(\frac{\omega}{\omega_n}\right)^4+\mathcal{O}\left(\left(\omega/\omega_n\right)^6\right)
+\]
+Differentiating twice and evaluating at $\omega=0$ removes all dependence on $\zeta$:
+\[
+|H|''(0)=\frac{2}{\omega_n^2}
+\]
+\begin{keyresult}{Low-frequency curvature method}
+\[
+\omega_n=\sqrt{\frac{2}{|H|''(0)}}
+\]
+\end{keyresult}
+The corresponding error is:
+\[
+\delta\omega_n=\frac{\omega_n}{2}\,\frac{\delta|H|''(0)}{|H|''(0)}
+\]
+In practice, the curvature must be estimated from measurements at small frequencies. With a single measurement, the expansion shows that:
+\[
+\frac{\omega}{\sqrt{|H(\omega)|}}=\omega_n\left(1-\frac{1-2\zeta^2}{2}\left(\frac{\omega}{\omega_n}\right)^2+\mathcal{O}(\omega^4)\right)
+\]
+Thus, for $\zeta>1/\sqrt2$, this estimate is slightly too large. Since $|H|$ is small at low frequencies, noise is the main practical concern.
+
+\subsection{Distinct-Frequency Method}
+The bias above can be eliminated altogether. Inverting and squaring \eqref{eq:mag}, and then rearranging, gives a relationship which is linear in $\omega^{-2}$:
+\[
+\omega^2\left(|H(\omega)|^{-2}-1\right)=\omega_n^4\,\omega^{-2}-2(1-2\zeta^2)\,\omega_n^2
+\]
+Evaluating this at two distinct positive frequencies $\omega_a,\omega_b$ and subtracting eliminates $\zeta$, which determines $\omega_n$. Either of the two equations then determines $\zeta$:
+\begin{keyresult}{Distinct-frequency method}
+\begin{gather*}
+\omega_n=\sqrt[4]{\frac{\omega_a^2\left(|H(\omega_a)|^{-2}-1\right)-\omega_b^2\left(|H(\omega_b)|^{-2}-1\right)}{\omega_a^{-2}-\omega_b^{-2}}}
+\\[2mm]
+\zeta=\frac{1}{\sqrt2}\sqrt{1-\frac{\omega_n^2}{2\,\omega_{a,b}^2}+\frac{\omega_{a,b}^2}{2\,\omega_n^2}\left(|H(\omega_{a,b})|^{-2}-1\right)}
+\end{gather*}
+\end{keyresult}
+With more than two measurements, a least-squares line can be fitted to the linear relationship instead. Well separated frequencies, one below $\omega_n$ and one near it, keep the denominators away from zero. Assuming that only the magnitudes are uncertain, differentiating the expressions above yields:
+\begin{gather*}
+\delta\omega_n=\frac{\sqrt{\left(\dfrac{\omega_a^2\,\delta|H(\omega_a)|}{|H(\omega_a)|^3}\right)^2+\left(\dfrac{\omega_b^2\,\delta|H(\omega_b)|}{|H(\omega_b)|^3}\right)^2}}{2\,\omega_n^3\,\left|\omega_a^{-2}-\omega_b^{-2}\right|}
+\\[3mm]
+\delta\zeta=\frac{\sqrt{\left(\dfrac{\omega_n^2}{\omega_b^2}-1+2\zeta^2\right)^2\left(\dfrac{\omega_a^2\,\delta|H(\omega_a)|}{|H(\omega_a)|^3}\right)^2+\left(\dfrac{\omega_n^2}{\omega_a^2}-1+2\zeta^2\right)^2\left(\dfrac{\omega_b^2\,\delta|H(\omega_b)|}{|H(\omega_b)|^3}\right)^2}}{4\zeta\,\omega_n^4\,\left|\omega_a^{-2}-\omega_b^{-2}\right|}
+\end{gather*}
+
+\subsection{Single-Frequency Method}
+The two measurement frequencies may also be brought together. Letting $\omega_b\to\omega_a=\omega$, the expression for $\omega_n^4$ becomes a derivative with respect to $\omega^{-2}$:
+\[
+\omega_n^4=\frac{d\left[\omega^2\left(|H(\omega)|^{-2}-1\right)\right]}{d\left(\omega^{-2}\right)}=-\frac{\omega^3}{2}\,\frac{d}{d\omega}\left[\omega^2\left(|H(\omega)|^{-2}-1\right)\right]=\omega^4\left(1-\frac{1-S(\omega)}{|H(\omega)|^2}\right)
+\]
+The expression for $\zeta$ carries over directly with $\omega_a=\omega$.
+\begin{keyresult}{Single-frequency method}
+\begin{gather*}
+\omega_n=\omega\,\sqrt[4]{1-|H(\omega)|^{-2}(1-S(\omega))}\qquad
+\zeta=\frac{1}{\sqrt2}\sqrt{1-\frac{\omega_n^2}{2\,\omega^2}+\frac{\omega^2}{2\,\omega_n^2}\left(|H(\omega)|^{-2}-1\right)}
+\end{gather*}
+\end{keyresult}
+This is exact at every $\omega>0$. At $\omega=\omega_n$, where $S=1$, it reduces to the unit slope method. As $\omega\to0$, where $S\to2$ and $|H|\to0$, it gives $\omega_n\approx\omega/\sqrt{|H(\omega)|}$, the single-measurement estimate of the low-frequency curvature method.
+
+For the error, take $|H|$ and $S$ to be independently measured at an exactly known $\omega$. Differentiating the expressions above yields:
+\begin{gather*}
+\delta\omega_n=\frac{\omega_n}{4(\omega_n/\omega)^4|H(\omega)|^2}\sqrt{\delta S(\omega)^2+4(1-S(\omega))^2\left(\frac{\delta|H(\omega)|}{|H(\omega)|}\right)^2}
+\\[6mm]
+\delta\zeta=\frac{\sqrt{\left(\frac{(\omega_n/\omega)^2-1+2\zeta^2}{2}\right)^2\delta S(\omega)^2+\Big((2-S(\omega))(\omega_n/\omega)^2-(1-S(\omega))(1-2\zeta^2)\Big)^2\left(\frac{\delta|H(\omega)|}{|H(\omega)|}\right)^2}}{4\zeta(\omega_n/\omega)^4|H(\omega)|^2}
+\end{gather*}
+At $\omega=\omega_n$, these reduce to $\delta\omega_n=\zeta^2\omega_n\,\delta S$, in agreement with the unit slope method, and $\delta\zeta=\zeta\sqrt{(\delta|H|/|H|)^2+\zeta^4\,\delta S^2}$, in agreement with the quality factor method. In practice, $S$ must be estimated from measurements at neighboring frequencies, so noise is amplified as the spacing shrinks.
+
+\section{Summary}
+Table~\ref{tab:compare} compares the requirements of the methods, Table~\ref{tab:estimates} collects their parameter estimates, Table~\ref{tab:anyerr} the propagated errors of the methods valid for arbitrary damping, and Table~\ref{tab:errors} those of the peak-based methods, along with light damping approximations. Finally, Table~\ref{tab:light} compares the peak-based methods under a common level of measurement uncertainty. The classical half-power entries assume $\zeta\ll1$. The symbols used throughout the tables are as follows:
+\vspace{3 mm}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}
+  >{\centering\arraybackslash}p{0.1\textwidth}
+  p{\dimexpr0.4\textwidth-3\tabcolsep}
+  >{\centering\arraybackslash}p{0.1\textwidth}
+  p{\dimexpr0.4\textwidth-3\tabcolsep}@{}}
+\toprule
+$\omega_n$ & Natural frequency & $\zeta$ & Damping ratio\\
+$M$ & Peak FRF magnitude, $\max|H|$ & $\omega_\text{max}$ & Positive frequency at the peak\\
+$\omega_1<\omega_2$ & Half-power frequencies, $|H|=M/\sqrt2$ & $\omega_a,\omega_b$ & Any two distinct frequencies\\
+$\Delta\omega$ & Bandwidth, $\omega_2-\omega_1$ & $q$ & Normalized bandwidth, $\Delta\omega/2\omega_\text{max}$\\
+$Q$ & Quality factor, $|H(\omega_n)|$ & $\arg H$ & Phase of the FRF\\
+$\omega$ & Any positive frequency & $S(\omega)$ & Logarithmic slope, $\omega|H|'(\omega)/|H(\omega)|$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\setlength{\intextsep}{8pt}
+\begin{table}[H]
+\centering\small
+\caption{Method comparison of the methods}
+\label{tab:compare}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}lll@{}}
+\toprule
+\textbf{Method} & \textbf{Required quantities} & \textbf{Valid range} & \textbf{Nature of $\zeta$}\\
+\midrule
+Peak magnitude & $M$, $\omega_\text{max}$ & $\zeta<1/\sqrt2$ & Exact\\
+Three point half power & $\omega_1$, $\omega_2$, $\omega_\text{max}$ & $\zeta<\frac12\sqrt{2-\sqrt2}$ & Exact\\
+Classical half power & $\omega_1$, $\omega_2$, $\omega_\text{max}$ & $\zeta\ll1$ & Approximate\\
+Two point half power & $\omega_1$, $\omega_2$ & $\zeta<\frac12\sqrt{2-\sqrt2}$ & Exact\\
+\midrule
+Quality factor & $\omega_n$, $Q$ & $\zeta>0$ & Exact\\
+Phase & $\arg H$ near $\omega_n$ & $\zeta>0$ & Exact\\
+Unit slope & $|H|$ and $|H|'$ near $\omega_n$ & $\zeta>0$ & Exact\\
+Low-frequency curvature & $|H|''(0)$ & $\zeta>0$ & N/A\\
+Distinct-frequency & $H_a=|H(\omega_a)|$, $H_b=|H(\omega_b)|$ & $\zeta>0$ & Exact\\
+Single-frequency & $|H(\omega)|$, $|H|'(\omega)$ & $\zeta>0$ & Exact\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Parameter estimates}
+\label{tab:estimates}
+\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}ll@{}}
+\toprule
+\textbf{Method} & \textbf{Damping ratio $\zeta$} & \textbf{Natural frequency $\omega_n$}\\
+\midrule
+Peak magnitude & $\displaystyle \frac{1}{\sqrt2}\sqrt{1-\sqrt{1-M^{-2}}}$ & $\displaystyle \omega_\text{max}\sqrt[4]{1-M^{-2}}$\\
+\addlinespace[5pt]
+Three point half power & $\displaystyle \frac{1}{\sqrt2}\sqrt{1-\frac{1}{\sqrt{2-4\left(1+\sqrt{1+8q^2}\right)^{-2}}}}$ & $\displaystyle\frac{\omega_\text{max}}{\sqrt[4]{2-4\left(1+\sqrt{1+8q^2}\right)^{-2}}}$\\
+\addlinespace[5pt]
+Classical half power & $\displaystyle \frac{\Delta\omega}{2\omega_\text{max}}$ & $\displaystyle \omega_\text{max}\sqrt{1-2\zeta^2}$\\
+\addlinespace[5pt]
+Two point half power & $\displaystyle \frac{1}{\sqrt2}\sqrt{1-\frac{\omega_1^2+\omega_2^2}{\sqrt{2(\omega_1^4+\omega_2^4)}}}$ & $\displaystyle \sqrt[4]{\frac{2}{\omega_1^{-4}+\omega_2^{-4}}}$\\
+\midrule
+Quality factor \& unit slope& $\displaystyle \frac{1}{2Q}$ & $S(\omega_n)=1$\\
+\addlinespace[5pt]
+Phase & $\displaystyle\frac{-1}{\omega_n\,(\arg H)'(\omega_n)}$ & $\arg H(\omega_n)=\pi/2$\\
+\addlinespace[5pt]
+Low-frequency curvature & N/A & $\displaystyle \sqrt{\frac{2}{|H|''(0)}}$\\
+\addlinespace[5pt]
+Distinct-frequency & $\displaystyle\frac{1}{\sqrt2}\sqrt{1-\frac{\omega_n^2}{2\,\omega_{a,b}^2}+\frac{\omega_{a,b}^2}{2\,\omega_n^2}\left(H_{a,b}^{-2}-1\right)}$ & $\displaystyle\sqrt[4]{\frac{\omega_a^2\left(H_a^{-2}-1\right)-\omega_b^2\left(H_b^{-2}-1\right)}{\omega_a^{-2}-\omega_b^{-2}}}$\\
+\addlinespace[5pt]
+Single-frequency & $\displaystyle\frac{1}{\sqrt2}\sqrt{1-\frac{\omega_n^2}{2\,\omega^2}+\frac{\omega^2}{2\,\omega_n^2}\left(|H(\omega)|^{-2}-1\right)}$ & $\displaystyle\omega\,\sqrt[4]{1-|H(\omega)|^{-2}(1-S(\omega))}$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Propagated errors, omitting the distinct/single-frequency method}
+\label{tab:anyerr}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}cl@{}}
+\toprule
+\textbf{Method} & \textbf{Error} & \textbf{Expression}\\
+\midrule
+Quality factor & $\delta\zeta$ & $\displaystyle \zeta\sqrt{\left(\frac{\delta Q}{Q}\right)^2+\left(\frac{\delta\omega_n}{\omega_n}\right)^2}$\\
+\midrule
+Phase & $\delta\omega_n$ & $\displaystyle \zeta\,\omega_n\,\delta\arg H$\\
+\midrule
+Unit slope & $\delta\omega_n$ & $\displaystyle \zeta^2\omega_n\,\delta S$\\
+\midrule
+Low-frequency curvature & $\delta\omega_n$ & $\displaystyle \frac{\omega_n}{2}\,\frac{\delta|H|''(0)}{|H|''(0)}$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Propagated errors (with $\delta q$ and $\kappa$ defined beneath the table)}
+\label{tab:errors}
+\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}cll@{}}
+\toprule
+\textbf{Method} & \textbf{Error} & \textbf{Expression} & \textbf{Light damping}\\
+\midrule
+Peak magnitude & $\delta\zeta$ & $\displaystyle \frac{\delta M}{4\zeta M^2\sqrt{M^2-1}}$ & $\displaystyle \approx\frac{\delta M}{2M^2}$\\
+\addlinespace[1pt]
+ & $\delta\omega_n$ & $\displaystyle \omega_n\sqrt{\left(\frac{\delta\omega_\text{max}}{\omega_\text{max}}\right)^2+\left(\frac{2\zeta\,\delta\zeta}{1-2\zeta^2}\right)^2}$ & $\displaystyle \approx\delta\omega_\text{max}$\\
+\midrule
+Three point half power & $\delta\zeta$ & $\displaystyle \frac{8q\,(1-2\zeta^2)^3}{\zeta\sqrt{1+8q^2}\,\left(1+\sqrt{1+8q^2}\right)^3}\,\delta q$ & $\displaystyle \approx\frac{\delta\Delta\omega}{2\omega_\text{max}}$\\
+\addlinespace[1pt]
+ & $\delta\omega_n$ & $\displaystyle \omega_n\sqrt{(1+\kappa)^2\left(\frac{\delta\omega_\text{max}}{\omega_\text{max}}\right)^2+\kappa^2\left(\frac{\delta\Delta\omega}{\Delta\omega}\right)^2}$ & $\displaystyle \approx\delta\omega_\text{max}$\\
+\midrule
+Classical half power & $\delta\zeta$ & $\displaystyle \frac{\Delta\omega}{2\omega_\text{max}}\sqrt{\left(\frac{\delta\Delta\omega}{\Delta\omega}\right)^2+\left(\frac{\delta\omega_\text{max}}{\omega_\text{max}}\right)^2}$ & $\displaystyle \approx\frac{\delta\Delta\omega}{2\omega_\text{max}}$\\
+\addlinespace[1pt]
+ & $\delta\omega_n$ & $\displaystyle \delta\omega_\text{max}$ & $\displaystyle \delta\omega_\text{max}$\\
+\midrule
+Two point half power & $\delta\zeta$ & $\displaystyle \left((1-2\zeta^2)^2-1/2\right)\sqrt{1-\zeta^2}\sqrt{\left(\frac{\delta\omega_1}{\omega_1}\right)^2+\left(\frac{\delta\omega_2}{\omega_2}\right)^2}$ & $\displaystyle \approx\frac{\sqrt{\delta\omega_1^2+\delta\omega_2^2}}{2\omega_n}$\\
+\addlinespace[1pt]
+ & $\delta\omega_n$ & $\displaystyle \frac12\sqrt{\left(\frac{\omega_n}{\omega_1}\right)^{10}\delta\omega_1^2+\left(\frac{\omega_n}{\omega_2}\right)^{10}\delta\omega_2^2}$ & $\displaystyle \approx\frac12\sqrt{\delta\omega_1^2+\delta\omega_2^2}$\\
+\bottomrule
+\end{tabular*}
+\par\vspace{2mm}
+$\displaystyle
+\delta q=q\sqrt{\left(\frac{\delta\Delta\omega}{\Delta\omega}\right)^2+\left(\frac{\delta\omega_\text{max}}{\omega_\text{max}}\right)^2}\qquad
+\kappa=\frac{16q^2(1-2\zeta^2)^2}{\sqrt{1+8q^2}\,\left(1+\sqrt{1+8q^2}\right)^3}\approx2\zeta^2\qquad(\text{for light damping})
+$
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Light damping, where $\delta\omega_1=\delta\omega_2=\delta\omega_\text{max}=\delta\omega$ and hence $\delta\Delta\omega=\sqrt2\,\delta\omega$}
+\label{tab:light}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}ll@{}}
+\toprule
+\textbf{Method} & $\boldsymbol{\delta\zeta}$ & $\boldsymbol{\delta\omega_n}$\\
+\midrule
+Peak magnitude & $\displaystyle \zeta\,\frac{\delta M}{M}$ & $\delta\omega$\\
+\addlinespace[3pt]
+Half-power (either) & $\displaystyle \frac{\delta\omega}{\sqrt2\,\omega_n}$ & $\delta\omega$\\
+\addlinespace[3pt]
+Two point half power & $\displaystyle \frac{\delta\omega}{\sqrt2\,\omega_n}$ & $\displaystyle \frac{\delta\omega}{\sqrt2}$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\end{document}
