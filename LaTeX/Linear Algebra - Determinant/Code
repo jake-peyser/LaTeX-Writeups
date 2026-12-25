@@ -249,7 +249,7 @@ $$\det\left(T\right)=\frac{T^*\omega\left(v_1,\dots,v_n\right)}{\omega\left(v_1,
 Though trivial, we can directly deduce the determinant of the identity map to be unity as shown below:
 $$\det\left(\mathrm{id}_{\bm V}\right)=\det\left([\mathrm{id}_{\bm V}]_\beta\right)=\det\left(I\right)=1$$
 Likewise, the multiplication/composition property of determinants can be re-casted intrinsically as such:
-$$\det\left(T\circ U\right)=\det\left([T\circ U]_\beta\right)=\det\left([T]_\beta\right)\det\left([U]_\beta\right)=\det\left(T\right)\det\left(U\right)$$
+$$\det\left(T\circ U\right)=\det\left([T\circ U]_\beta\right)=\det\left([T]_\beta\right)\det\left([U]_\beta\right)=\det\left(T\right)\det\left(U\right)\quad\text{and}\quad\det\left(T\circ U\right)=\det\left(U\circ T\right)$$
 From the same perspective, recalling that $\bm V$ is a vector space over $\mathbb{R}$ (i.e. not $\mathbb{C}$), the transpose property of the determinant can be re-casted intrinsically using the adjoint $\dagger$ as such:
 $$\det\left(T^\dagger\right)=\det\left(\left[T^\dagger\right]_\beta\right)=\det\left(\left([T]_\beta\right)^\top\right)=\det\left([T]_\beta\right)=\det\left(T\right)$$
 Additionally, if the linear transformation $T$ is invertible, then the corresponding matrix inversion determinant property can be re-casted intrinsically as such:  
@@ -504,7 +504,7 @@ $$\det\left(A\right)\delta_{ik}=\det\left(\hat A_i^{A_{*k}}\right)=\sum_{j=1}^n\
 \end{align*}
 The most striking consequence of the above identity involving the adjugate is that it can be used to prove the Cayley-Hamilton Theorem. Keeping in mind that $\mathrm{adj}\left(A-\lambda I\right)$ is in fact a polynomial in $\lambda$ with coefficients in $\mathbb{R}^{n\times n}$, by replacing each instance of $A$ with $A-\lambda I$ in the above identity:
 $$
-    \mathrm{adj}\left(A-\lambda I\right)\left(A-\lambda I\right)=\det\left(A-\lambda I\right)I=p_A(\lambda)\,I\quad\implies\quad p_A(A)\,I=\underbrace{\mathrm{adj}\left(A-AI\right)}_{=0}\underbrace{\left(A-AI\right)}_{=0}=0
+    \mathrm{adj}\left(A-\lambda I\right)\left(A-\lambda I\right)=\det\left(A-\lambda I\right)I=p_A(\lambda)\,I\quad\implies\quad p_A(A)\,I=\left.\mathrm{adj}\left(A-\lambda I\right)\right|_{\lambda=A}\underbrace{\left(A-AI\right)}_{=0}=0
 $$
 \begin{center}
     ------ which implies ------
@@ -772,17 +772,17 @@ Suppose that $T$, or equivalently $[T]_\beta$ is diagonalizable. Then there exis
 $$T\left(v_j\right)=\lambda_jv_j=\sum_{i=1}^n\lambda_i\underbrace{\xi_i\left(v_j\right)}_{\delta_{ij}}v_i\quad\implies\quad T=\sum_{i=1}^n\lambda_iv_i\otimes\xi_i\quad\implies\quad\mathrm{tr}\left(T\right)=\sum_{i=1}^n\lambda_i\underbrace{\xi_i\left(v_i\right)}_{\delta_{ii}}=\sum_{i=1}^n\lambda_i$$
 It almost goes without saying, just as the trace of a linear operator is the sum of its eigenvalues, the trace of a matrix is likewise the sum of its respective eigenvalues. However, in the case that diagonalization fails over $\mathbb{R}$ or even $\mathbb{C}$ (upon extending the field), the principle can still be shown to hold. 
 \vspace{3 mm}\\
-For any $A\in\mathbb{R}^{n\times n}$, since $p_A(\lambda)$ splits over $\mathbb{C}$, there necessarily exists an eigenvalue $\lambda_1$ such that the eigenspace $E_{\lambda_1}(L_A)\neq\emptyset$, where $L_A:x\in\mathbb{R}^{n\times1}\mapsto Ax$. Upon extending an eigenvector from $E_{\lambda_1}(L_A)$ to a basis of $\mathbb{R}^n$, there exists a similar matrix $H\sim A$, and a sub matrix $H'\in\mathbb{C}^{(n-1)\times(n-1)}$ such that:
+For any $A\in\mathbb{R}^{n\times n}$, since $p_A(\lambda)$ splits over $\mathbb{C}$, there necessarily exists an eigenvalue $\lambda_1$ such that the eigenspace $E_{\lambda_1}(L_A)\neq\emptyset$, where $L_A:x\in\mathbb{R}^n\mapsto Ax$. Upon extending an eigenvector from $E_{\lambda_1}(L_A)$ to a basis of $\mathbb{C}^n$, there exists a similar matrix $H_1\sim A$, and a sub matrix $H_2\in\mathbb{C}^{(n-1)\times(n-1)}$ such that:
 $$
-H=
-\left[\begin{array}{c|c} \lambda_1 & * \\ \hline O_{n-1\,1} & H'\end{array}\right]
-\quad\implies\quad p_{H}(\lambda)=\det\left(H-\lambda I_n\right)
-=\left(\lambda_1-\lambda\right)\det\left(H'-\lambda I_{n-1}\right)=\left(\lambda_1-\lambda\right)p_{H'}(\lambda)
+H_1=
+\left[\begin{array}{c|c} \lambda_1 & * \\ \hline O_{(n-1)\times1} & H_2\end{array}\right]
+\quad\Rightarrow\quad p_{H_1}(\lambda)=\det\left(H_1-\lambda I_n\right)
+=\left(\lambda_1-\lambda\right)\det\left(H_2-\lambda I_{n-1}\right)=\left(\lambda_1-\lambda\right)p_{H_2}(\lambda)
 $$
-Since the roots of $p_H(\lambda)$ are necessarily the eigenvalues of $A$, which are given by $\lambda_1,\dots,\lambda_n$, it therefore follows that $\lambda_2,\dots,\lambda_n$ are the roots of $p_{H'}(\lambda)$. The trace of the matrix $A$ can also be given by:
-$$\mathrm{tr}\left(A\right)=\mathrm{tr}\left(H\right)=\lambda_1+\mathrm{tr}\left(H'\right)$$
-Because $H'$ itself is square, the preceding procedure can be applied recursively to $H'$, and so on. In particular, $\mathrm{tr}\left(H'\right)$ can be expanded just as $\mathrm{tr}\left(H\right)$ was expanded (above), and so it directly follows from induction that the trace of $A$ can be computed as such:
-$$\mathrm{tr}\left(A\right)=\sum_{j=1}^{k-1}\lambda_j+\mathrm{tr}\left(H^{(k-1)}\right)\quad\&\quad\mathrm{tr}\left(H^{(n-1)}\right)=\lambda_n\quad\implies\quad\mathrm{tr}\left(A\right)=\sum_{i=1}^n\lambda_i$$
+Since the roots of $p_{H_1}(\lambda)$ are necessarily the eigenvalues of $A$, which are given by $\lambda_1,\dots,\lambda_n$, it therefore follows that $\lambda_2,\dots,\lambda_n$ are the roots of $p_{H_2}(\lambda)$. The trace of the matrix $A$ can also be given by:
+$$\mathrm{tr}\left(A\right)=\mathrm{tr}\left(H_1\right)=\lambda_1+\mathrm{tr}\left(H_2\right)$$
+Because $H_2$ itself is square, the preceding procedure can be applied recursively to $H_2$, and so on. In particular, $\mathrm{tr}\left(H_2\right)$ can be expanded just as $\mathrm{tr}\left(H_1\right)$ was expanded (above), and so it directly follows from induction that the trace of $A$ can be computed as such:
+$$\mathrm{tr}\left(A\right)=\sum_{j=1}^{k-1}\lambda_j+\mathrm{tr}\left(H_k\right)\quad\&\quad\mathrm{tr}\left(H_n\right)=\lambda_n\quad\implies\quad\mathrm{tr}\left(A\right)=\sum_{i=1}^n\lambda_i$$
 Now that it has been proven that the trace of any square matrix is always the sum of its eigenvalues, which analogously implies the trace of linear map is the sum of its eigenvalues, a clear connection between the determinant and trace can be established.
 \vspace{3 mm}\\
 However, before proceeding, the exponential map ought to be developed. Consider the smooth function $X:\mathbb{R}\to\bm V$. Keep in mind that the image of the map $t\in\mathbb{R}\mapsto[X(t)]_\beta$ can be interpreted as a smooth curve in $\mathbb{R}^n$. In this regard, provided a linear map $T\in\mathscr{L}(\bm V)$, let the velocity of $X$ be $T(X)$, where $X(0)=X_0\in\bm V$, which is to say the function $X$ obeys the following initial value problem:
